@@ -1,0 +1,57 @@
+{
+  "name": "gcow-acougue-desktop",
+  "version": "0.3.0",
+  "private": true,
+  "desktopName": "GCOW",
+  "description": "GCOW — gestão desktop de açougue para Windows e Linux",
+  "author": "GCOW",
+  "main": "main.cjs",
+  "engines": {
+    "node": ">=22.12.0",
+    "npm": ">=10.9.0"
+  },
+  "scripts": {
+    "start": "electron .",
+    "dist:linux": "electron-builder --linux AppImage",
+    "dist:windows": "electron-builder --win nsis portable"
+  },
+  "devDependencies": {
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "br.com.brasa.acougue",
+    "productName": "GCOW",
+    "asar": true,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "index.html",
+      "style.css",
+      "app.js",
+      "main.cjs",
+      "preload.cjs",
+      "icon.svg",
+      "package.json"
+    ],
+    "linux": {
+      "category": "Office",
+      "syncDesktopName": true,
+      "target": [
+        "AppImage"
+      ]
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "artifactName": "GCOW-${version}-${os}-${arch}.${ext}"
+  }
+}

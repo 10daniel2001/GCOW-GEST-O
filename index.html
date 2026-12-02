@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+  <meta name="description" content="Gestão clara de vendas, estoque e preços para açougues.">
+  <title>GCOW — Gestão do açougue</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="app-loading">
+  <section class="auth-screen" id="auth-screen" hidden>
+    <article class="auth-card">
+      <a class="brand auth-brand" href="#" aria-label="GCOW">
+        <span class="brand-mark"><span class="brand-red">G</span>COW</span>
+        <span class="brand-caption"><small>Gestão do açougue</small></span>
+      </a>
+      <p class="eyebrow">ACESSO LOCAL</p>
+      <h1 id="auth-title">Entrar no GCOW</h1>
+      <p class="auth-description" id="auth-description"></p>
+      <form id="auth-form" novalidate>
+        <div class="field"><label for="auth-cpf">CPF</label><input id="auth-cpf" name="cpf" type="text" inputmode="numeric" autocomplete="username" maxlength="14" placeholder="000.000.000-00" required></div>
+        <div class="field"><label for="auth-password">Senha numérica (8 dígitos)</label><input id="auth-password" name="password" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" placeholder="Digite os 8 dígitos" required></div>
+        <div class="field" id="auth-confirm-field" hidden><label for="auth-password-confirm">Confirme a senha</label><input id="auth-password-confirm" name="passwordConfirm" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" placeholder="Repita os 8 dígitos"></div>
+        <p class="auth-error" id="auth-error" role="alert"></p>
+        <button class="button button-primary auth-submit" id="auth-submit" type="submit">Entrar</button>
+      </form>
+      <p class="auth-local-note">A conta é armazenada neste computador. O CPF e a senha não são enviados pela internet.</p>
+    </article>
+  </section>
+  <div class="app-shell" id="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="GCOW, início">
+        <span class="brand-mark"><span class="brand-red">G</span>COW</span>
+        <span class="brand-caption"><small>Gestão do açougue</small></span>
+      </a>
+      <div class="nav-label">MENU</div>
+      <nav aria-label="Navegação principal">
+        <button class="nav-link active" data-page="inicio"><span>◫</span> Visão geral</button>
+        <button class="nav-link" data-page="vendas"><span>＄</span> Vendas</button>
+        <button class="nav-link" data-page="recebimentos"><span>▣</span> Recebimentos</button>
+        <button class="nav-link" data-page="estoque"><span>▤</span> Estoque</button>
+        <button class="nav-link" data-page="pecuaria"><span>♧</span> Pecuária</button>
+        <button class="nav-link" data-page="precos"><span>↗</span> Preços</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <span class="local-indicator"></span>
+        <div><strong>Seus dados, neste computador</strong><small>Arquivo local do aplicativo</small></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="breadcrumb"><span>Açougue</span><b>/</b><strong id="breadcrumb-current">Visão geral</strong></div>
+        <div class="topbar-actions"><div class="today" id="today"></div><button class="button button-outline" data-action="export-pdf">⇩ <span>Gerar relatório PDF</span></button></div>
+      </header>
+
+      <section class="page active" id="page-inicio">
+        <div class="page-heading">
+          <div><p class="eyebrow">PAINEL DO NEGÓCIO</p><h1>Visão geral</h1><p class="muted">Acompanhe as vendas e o estoque do açougue.</p></div>
+          <button class="button button-primary" data-action="new-sale"><span>＋</span> Nova venda</button>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card"><span class="stat-icon green">▤</span><span class="stat-label">Itens no estoque</span><strong id="summary-items">0</strong><small>cortes cadastrados</small></article>
+          <article class="stat-card"><span class="stat-icon orange">⚖</span><span class="stat-label">Peso em estoque</span><strong id="summary-weight">0 kg</strong><small>peso total disponível</small></article>
+          <article class="stat-card"><span class="stat-icon red">!</span><span class="stat-label">Estoque baixo</span><strong id="summary-low">0</strong><small>itens no limite ou abaixo</small></article>
+          <article class="stat-card"><span class="stat-icon blue">R$</span><span class="stat-label">Última arroba</span><strong id="summary-price">—</strong><small id="summary-price-meta">cadastre uma cotação</small></article>
+        </div>
+        <div class="content-grid">
+          <article class="panel">
+            <div class="panel-heading"><div><h2>Estoque recente</h2><p>Visão rápida dos seus cortes</p></div><button class="text-button" data-navigate="estoque">Ver estoque →</button></div>
+            <div id="dashboard-stock"></div>
+          </article>
+          <article class="panel region-panel">
+            <div class="panel-heading"><div><h2>Rebanho por região</h2><p>Último dado anual disponível por região</p></div><button class="text-button" data-navigate="pecuaria">Consultar →</button></div>
+            <div id="dashboard-regions"></div>
+            <div class="data-note"><strong>Fontes identificadas</strong><br>Quando há dado oficial do IBGE para o ano mais recente, ele é exibido sem somar registros manuais do mesmo ano.</div>
+          </article>
+        </div>
+        <div class="notice"><span>ⓘ</span><div><strong>Comece por aqui:</strong> cadastre seus cortes e preços para calcular vendas e acompanhar o estoque automaticamente.</div><button class="text-button" data-navigate="estoque">Cadastrar cortes →</button></div>
+      </section>
+
+      <section class="page" id="page-vendas">
+        <div class="page-heading">
+          <div><p class="eyebrow">BALCÃO · REGISTRO E CÁLCULO</p><h1>Venda rápida</h1><p class="muted">Informe o peso. O total é calculado automaticamente pelo preço por kg.</p></div>
+          <span class="source-tag">Exemplo: 2 kg × R$ 60,00 = R$ 120,00</span>
+        </div>
+        <div class="sales-grid">
+          <article class="panel sale-form-panel">
+            <div class="panel-heading"><div><h2>Detalhes da venda</h2><p>O estoque será atualizado ao confirmar.</p></div></div>
+            <form id="sale-form" novalidate>
+              <div class="field">
+                <label for="sale-product">Corte</label>
+                <select id="sale-product" name="product" required><option value="">Nenhum corte cadastrado</option></select>
+                <button class="text-button sale-new-cut" type="button" data-action="add-stock">＋ Cadastrar corte e estoque</button>
+              </div>
+              <div class="form-grid">
+                <div class="field"><label for="sale-kg">Peso (kg)</label><input id="sale-kg" name="kg" type="number" min="0.001" step="0.001" placeholder="Ex.: 2" required><small>Pode usar frações, como 0,250 kg.</small></div>
+                <div class="field"><label for="sale-price">Preço por kg (R$)</label><input id="sale-price" name="priceKg" type="number" min="0.01" step="0.01" placeholder="Ex.: 60,00" required></div>
+              </div>
+              <p class="sale-stock-hint" id="sale-stock-hint">Selecione um corte para ver o estoque disponível.</p>
+              <div class="sale-total"><span>Total da venda</span><strong id="sale-total">R$ 0,00</strong><small id="sale-calculation">Informe peso e preço para calcular.</small></div>
+              <div class="sale-error" id="sale-error" role="alert"></div>
+              <button class="button button-primary sale-submit" type="submit">Confirmar venda</button>
+            </form>
+          </article>
+          <aside class="panel rules-panel">
+            <h2>Regras de venda</h2>
+            <ul>
+              <li>O peso e o preço devem ser maiores que zero.</li>
+              <li>Não é permitido vender mais do que o estoque disponível.</li>
+              <li>O valor é arredondado para centavos e calculado por peso × preço/kg.</li>
+              <li>Ao confirmar, a quantidade é descontada do estoque.</li>
+            </ul>
+            <div class="example-card"><span>EXEMPLO DE CÁLCULO</span><strong>2 kg × R$ 60,00/kg</strong><b>= R$ 120,00</b></div>
+          </aside>
+        </div>
+        <article class="panel sales-history-panel">
+          <div class="panel-heading"><div><h2>Histórico de vendas</h2><p>Todas as vendas registradas neste dispositivo; exclua uma venda incorreta para estorná-la no estoque.</p></div></div>
+          <div id="sales-table"></div>
+        </article>
+      </section>
+
+      <section class="page" id="page-estoque">
+        <div class="page-heading">
+          <div><p class="eyebrow">CONTROLE DE PRODUTOS</p><h1>Estoque</h1><p class="muted">Acompanhe cortes, pesos e movimentações.</p></div>
+          <button class="button button-primary" data-action="add-stock"><span>＋</span> Novo corte</button>
+        </div>
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Cortes cadastrados</h2><p id="stock-count-label">0 itens</p></div><div class="search-wrap"><span>⌕</span><input id="stock-search" type="search" placeholder="Buscar corte..." aria-label="Buscar corte"></div></div>
+          <div id="stock-table"></div>
+        </article>
+        <p class="footnote">Informe o peso indicado pela balança no registro de entrada ou saída. A conexão automática depende do modelo e do protocolo da balança.</p>
+      </section>
+
+      <section class="page" id="page-pecuaria">
+        <div class="page-heading">
+          <div><p class="eyebrow">INDICADORES DO REBANHO</p><h1>Pecuária brasileira</h1><p class="muted">Dados oficiais mais recentes do IBGE, por região e ano.</p></div>
+          <div class="heading-actions"><button class="button button-outline" data-action="refresh-cattle">⟳ <span>Atualizar rebanho</span></button><button class="button button-outline" data-action="refresh-slaughter">⟳ <span>Atualizar abates</span></button><button class="button button-outline" data-action="print-cattle-stats">▤ <span>Imprimir estatísticas</span></button><button class="button button-primary" data-action="add-cattle"><span>＋</span> Registrar dado manual</button></div>
+        </div>
+        <p class="market-status" id="cattle-fetch-status" role="status">Consulta à internet disponível no aplicativo desktop. Os dados oficiais serão atualizados ao iniciar ou ao selecionar “Atualizar do IBGE”.</p>
+        <p class="market-status" id="slaughter-fetch-status" role="status">Abates bovinos trimestrais do IBGE: atualize para consultar os períodos publicados mais recentes.</p>
+        <div class="filter-row">
+          <label>Região<select id="cattle-region-filter"><option value="">Todas as regiões</option></select></label>
+          <label>Ano<select id="cattle-year-filter"><option value="">Todos os anos</option></select></label>
+        </div>
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Efetivo bovino</h2><p>Quantidade de cabeças conforme a fonte registrada</p></div><span class="source-tag">Exige fonte e ano</span></div>
+          <div id="cattle-table"></div>
+        </article>
+        <article class="panel slaughter-panel">
+          <div class="panel-heading"><div><h2>Abates bovinos por trimestre</h2><p>Animais abatidos e peso das carcaças, somados por região a partir das UFs publicadas.</p></div><span class="source-tag">IBGE · SIDRA 1092</span></div>
+          <div id="slaughter-table"></div>
+        </article>
+        <div class="notice"><span>ⓘ</span><div><strong>Como interpretar:</strong> o efetivo bovino (PPM, SIDRA 3939) é anual e estima o rebanho vivo. A série trimestral (Pesquisa do Abate, SIDRA 1092) conta animais abatidos e peso de carcaças; ela não representa o tamanho do rebanho. Os totais regionais de abate são somas das UFs com dados publicados; a cobertura aparece na tabela e UFs sem valor divulgado não são contadas.</div></div>
+      </section>
+
+      <section class="page" id="page-recebimentos">
+        <div class="page-heading">
+          <div><p class="eyebrow">ENTRADA DE CARCAÇAS</p><h1>Recebimentos</h1><p class="muted">Registre a chegada, os quatro quartos e os pesos de cada animal.</p></div>
+          <button class="button button-primary" data-action="add-receipt"><span>＋</span> Registrar chegada</button>
+        </div>
+        <div class="stats-grid receipt-stats">
+          <article class="stat-card"><span class="stat-icon blue">▣</span><span class="stat-label">Animais recebidos</span><strong id="receipt-summary-animals">0</strong><small>em todos os recebimentos</small></article>
+          <article class="stat-card"><span class="stat-icon orange">▤</span><span class="stat-label">Quartos registrados</span><strong id="receipt-summary-quarters">0</strong><small>4 quartos por animal</small></article>
+          <article class="stat-card"><span class="stat-icon green">⚖</span><span class="stat-label">Peso total recebido</span><strong id="receipt-summary-weight">0 kg</strong><small>soma dos pesos das carcaças</small></article>
+          <article class="stat-card"><span class="stat-icon blue">R$</span><span class="stat-label">Custo de compra registrado</span><strong id="receipt-summary-cost">—</strong><small>arroba por animal</small></article>
+        </div>
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Histórico de chegadas</h2><p>Data de recebimento, quantidade e peso dianteiro/traseiro.</p></div></div>
+          <div id="receipts-table"></div>
+        </article>
+        <div class="notice"><span>ⓘ</span><div><strong>Regra de pesagem e compra:</strong> cada bovino tem 4 quartos. O peso da carcaça é a soma dos quatro; o custo estimado é peso total ÷ 15 kg por arroba × preço da arroba informado para aquele animal. Os recebimentos ficam separados do estoque de cortes até o lançamento da desossa.</div></div>
+      </section>
+
+      <section class="page" id="page-precos">
+        <div class="page-heading">
+          <div><p class="eyebrow">ACOMPANHAMENTO DE MERCADO</p><h1>Preços</h1><p class="muted">Registre cotações da arroba e preços de venda dos cortes.</p></div>
+          <button class="button button-primary" data-action="add-price"><span>＋</span> Registrar arroba</button>
+        </div>
+        <article class="panel price-panel">
+          <div class="panel-heading"><div><h2>Cotações da arroba</h2><p>Histórico informado pelo usuário, por região e data</p></div><label class="inline-filter">Região<select id="price-region-filter"><option value="">Todas as regiões</option></select></label></div>
+          <div id="price-table"></div>
+        </article>
+        <div class="notice"><span>ⓘ</span><div><strong>Cotações:</strong> os valores não são cotação oficial em tempo real. Informe a fonte e a data para manter o histórico confiável.</div></div>
+      </section>
+      <footer>GCOW <span>•</span> Aplicativo local para gestão de açougues</footer>
+    </main>
+  </div>
+
+  <section class="report-preview" id="report-preview" hidden aria-labelledby="report-title"></section>
+  <dialog id="app-dialog">
+    <form id="dialog-form" method="dialog">
+      <div class="dialog-heading"><div><p class="eyebrow" id="dialog-eyebrow"></p><h2 id="dialog-title"></h2></div><button class="close-button" value="cancel" aria-label="Fechar">×</button></div>
+      <div id="dialog-fields"></div>
+      <p class="form-error" id="form-error" role="alert"></p>
+      <div class="dialog-actions"><button class="button button-secondary" value="cancel">Cancelar</button><button class="button button-primary" id="dialog-submit" value="save">Salvar registro</button></div>
+    </form>
+  </dialog>
+  <script src="app.js"></script>
+</body>
+</html>
