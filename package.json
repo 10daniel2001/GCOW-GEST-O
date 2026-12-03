@@ -13,7 +13,8 @@
   "scripts": {
     "start": "electron .",
     "dist:linux": "electron-builder --linux AppImage",
-    "dist:windows": "electron-builder --win nsis portable"
+    "dist:windows": "electron-builder --win nsis portable",
+    "dist:windows:portable": "electron-builder --win portable"
   },
   "devDependencies": {
     "electron": "^45.6.0",

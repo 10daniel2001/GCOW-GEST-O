@@ -18,9 +18,10 @@ Execute o comando correspondente no sistema de destino:
 ```bash
 npm run dist:linux
 npm run dist:windows
+npm run dist:windows:portable
 ```
 
-Os artefatos são criados em `release/`: AppImage para Linux e instalador NSIS/versão portátil para Windows. A distribuição assinada pode exigir um certificado de código da plataforma.
+Os artefatos são criados em `release/`: AppImage para Linux, instalador NSIS e versão portátil `.exe` para Windows. Para distribuir sem exigir instalação, envie o executável portátil gerado por `npm run dist:windows:portable`; o usuário final só precisa baixá-lo e abri-lo, sem instalar Node.js/npm ou dependências. A geração do executável pelo desenvolvedor ainda requer Node.js/npm no ambiente de build. A distribuição assinada pode exigir um certificado de código da plataforma.
 
 ## Recursos
 
@@ -31,6 +32,7 @@ Os artefatos são criados em `release/`: AppImage para Linux e instalador NSIS/v
 - Consulta do efetivo bovino anual por região pela API SIDRA/IBGE (Pesquisa da Pecuária Municipal, tabela 3939), com ano e fonte visíveis. Os dados ficam salvos localmente para uso offline.
 - Consulta separada de abates bovinos trimestrais e peso das carcaças pela Pesquisa Trimestral do Abate (SIDRA tabela 1092). As somas regionais mostram a cobertura de UFs; valores não publicados não são tratados como zero. Abates não representam o tamanho do rebanho vivo.
 - Relatório completo e relatório específico de estatísticas pecuárias, ambos com opção de imprimir ou salvar como PDF.
+- No relatório de estatísticas pecuárias, é possível incluir ou ocultar os dados trimestrais de abate e acrescentar uma observação opcional à impressão.
 - Dados operacionais em arquivo local no perfil do aplicativo; não são enviados ao IBGE.
 
 ## Limites e fontes

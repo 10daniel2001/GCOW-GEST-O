@@ -135,6 +135,19 @@ document.addEventListener("click", (event) => {
   if (action.dataset.rowAction === "delete-receipt") deleteRecord("receipts", action.dataset.id, "Excluir este recebimento e todos os pesos e valores dos bovinos registrados?");
   if (action.dataset.rowAction === "delete-sale") deleteSale(action.dataset.id);
 });
+document.addEventListener("change", (event) => {
+  if (event.target.id === "include-quarterly-stats") {
+    byId("quarterly-stats-section").hidden = !event.target.checked;
+  }
+});
+document.addEventListener("input", (event) => {
+  if (event.target.id === "report-observation-input") {
+    const observation = byId("report-observation");
+    const text = event.target.value.trim();
+    observation.hidden = !text;
+    observation.querySelector("p").textContent = text;
+  }
+});
 
 function showPage(name) {
   activePage = name;
@@ -535,9 +548,14 @@ function openCattleStatisticsPreview() {
   const cattleUpdated = data.officialCattleUpdatedAt ? new Date(data.officialCattleUpdatedAt).toLocaleString("pt-BR") : "sem consulta oficial salva";
   const slaughterUpdated = data.officialSlaughterUpdatedAt ? new Date(data.officialSlaughterUpdatedAt).toLocaleString("pt-BR") : "sem consulta oficial salva";
   const html = `<div class="report-toolbar"><div><strong>Estatísticas da pecuária</strong><span>Imprima ou escolha “Salvar como PDF”.</span></div><div><button class="button button-secondary" data-report-action="close">Voltar ao aplicativo</button><button class="button button-primary" data-report-action="print">Imprimir / salvar PDF</button></div></div>
+    <div class="report-settings">
+      <label class="report-checkbox"><input id="include-quarterly-stats" type="checkbox" checked> Incluir estatísticas trimestrais de abate</label>
+      <div class="report-observation-field"><label for="report-observation-input">Observação para imprimir (opcional)</label><textarea id="report-observation-input" maxlength="1000" rows="3" placeholder="Escreva uma observação para aparecer no relatório"></textarea><small>Máximo de 1.000 caracteres.</small></div>
+    </div>
     <div class="report-document"><header class="report-header"><h1 id="report-title">GCOW · Estatísticas da pecuária</h1><p>Filtros: ${escapeHtml(filterLabel)}</p><p class="report-meta">Gerado em ${new Date().toLocaleString("pt-BR")} · IBGE/PPM consultado em ${escapeHtml(cattleUpdated)} · IBGE/Abates consultado em ${escapeHtml(slaughterUpdated)}</p></header>
     ${reportSection("Efetivo de bovinos vivos (anual)", ["Região", "Ano", "Cabeças", "Fonte"], cattleRows, "Nenhum efetivo anual disponível para os filtros selecionados.")}
-    ${reportSection("Animais abatidos e peso das carcaças (trimestral)", ["Trimestre", "Região", "Cabeças abatidas", "Peso de carcaças", "Cobertura publicada"], slaughterRows, "Nenhuma estatística trimestral disponível para os filtros selecionados.")}
+    <div id="quarterly-stats-section">${reportSection("Animais abatidos e peso das carcaças (trimestral)", ["Trimestre", "Região", "Cabeças abatidas", "Peso de carcaças", "Cobertura publicada"], slaughterRows, "Nenhuma estatística trimestral disponível para os filtros selecionados.")}</div>
+    <section class="report-observation" id="report-observation" hidden><h2>Observações</h2><p></p></section>
     <p class="report-meta report-disclaimer">Abates não são efetivo do rebanho. Os totais trimestrais regionais somam apenas as UFs com dados publicados; a cobertura informa quantas UFs contribuíram. Valores suprimidos pelo IBGE não foram tratados como zero.</p></div>`;
   byId("report-preview").innerHTML = html;
   byId("app-shell").hidden = true;
