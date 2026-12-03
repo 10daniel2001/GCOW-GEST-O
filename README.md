@@ -23,6 +23,8 @@ npm run dist:windows:portable
 
 Os artefatos são criados em `release/`: AppImage para Linux, instalador NSIS e versão portátil `.exe` para Windows. Para distribuir sem exigir instalação, envie o executável portátil gerado por `npm run dist:windows:portable`; o usuário final só precisa baixá-lo e abri-lo, sem instalar Node.js/npm ou dependências. A geração do executável pelo desenvolvedor ainda requer Node.js/npm no ambiente de build. A distribuição assinada pode exigir um certificado de código da plataforma.
 
+Após cada push para `main`, o GitHub Actions compila o executável Windows e o publica como artefato baixável por 30 dias. Para obtê-lo, abra a aba **Actions**, selecione **Build Windows portable**, abra a execução mais recente concluída com sucesso e baixe **GCOW-Windows-portable**. O ZIP contém o `.exe`; não é necessário instalar Node.js/npm no computador de destino.
+
 ## Recursos
 
 - Acesso local com uma única conta de administrador, criada na primeira abertura com CPF válido e senha numérica de 8 dígitos. O CPF e a senha são armazenados apenas como hashes com salt; as credenciais não são enviadas pela internet. Fechar o aplicativo encerra a sessão.
